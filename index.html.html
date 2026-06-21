@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bronquiolitis-flujo-interactivo</title>
+  <meta name="description" content="Mini app interactiva sobre flujo ambulatorio de bronquiolitis para presentación docente." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+      --color-bg: #f7f6f2; --color-surface: #f9f8f5; --color-surface-2: #fbfbf9; --color-surface-offset: #f3f0ec; --color-border: #d4d1ca;
+      --color-text: #28251d; --color-text-muted: #6f6d67; --color-text-faint: #9e9b95; --color-text-inverse: #f9f8f4;
+      --color-primary: #01696f; --color-primary-hover: #0c4e54; --color-success: #437a22; --color-warning: #964219; --color-error: #a13544; --color-blue: #006494;
+      --radius-sm: .5rem; --radius-md: .85rem; --radius-lg: 1.1rem; --radius-xl: 1.4rem;
+      --shadow-sm: 0 1px 2px oklch(0.2 0.01 80 / 0.06); --shadow-md: 0 8px 24px oklch(0.2 0.01 80 / 0.10); --shadow-lg: 0 18px 42px oklch(0.2 0.01 80 / 0.12);
+      --font-display: 'Instrument Serif', Georgia, serif; --font-body: 'Work Sans', 'Helvetica Neue', sans-serif;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d; --color-surface-offset: #22211f; --color-border: #393836;
+      --color-text: #cdccca; --color-text-muted: #9b9994; --color-text-faint: #73716d; --color-text-inverse: #171614;
+      --color-primary: #4f98a3; --color-primary-hover: #227f8b; --color-success: #6daa45; --color-warning: #e8af34; --color-error: #dd6974; --color-blue: #5591c7;
+      --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.2); --shadow-md: 0 8px 24px oklch(0 0 0 / 0.28); --shadow-lg: 0 18px 42px oklch(0 0 0 / 0.36);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: none; text-size-adjust: none; scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100dvh; font-family: var(--font-body); font-size: var(--text-base); line-height: 1.55;
+      color: var(--color-text); background:
+      radial-gradient(circle at top right, color-mix(in oklab, var(--color-primary) 10%, transparent), transparent 34%),
+      linear-gradient(180deg, var(--color-surface-2), var(--color-bg));
+    }
+    button, input { font: inherit; }
+    .app { max-width: 760px; margin: 0 auto; padding: var(--space-4); }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+      padding: var(--space-3) 0 var(--space-4); background: color-mix(in oklab, var(--color-bg) 88%, transparent); backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: var(--space-3); }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px; background: var(--color-primary); color: var(--color-text-inverse);
+      display: grid; place-items: center; box-shadow: var(--shadow-sm);
+    }
+    .logo svg { width: 22px; height: 22px; }
+    .brand h1 { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1; }
+    .brand p { margin: 0; color: var(--color-text-muted); font-size: var(--text-xs); }
+    .theme-toggle {
+      min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--color-text) 12%, transparent);
+      background: var(--color-surface); color: var(--color-text); display: grid; place-items: center; box-shadow: var(--shadow-sm);
+    }
+    .hero, .card {
+      background: color-mix(in oklab, var(--color-surface) 88%, transparent); border: 1px solid color-mix(in oklab, var(--color-text) 10%, transparent);
+      border-radius: var(--radius-xl); box-shadow: var(--shadow-md);
+    }
+    .hero { padding: var(--space-6); margin-bottom: var(--space-5); }
+    .eyebrow { font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--color-primary); font-weight: 700; margin-bottom: var(--space-2); }
+    .hero h2 { margin: 0 0 var(--space-3); font-family: var(--font-display); font-size: var(--text-2xl); line-height: .95; }
+    .hero p { margin: 0 0 var(--space-4); color: var(--color-text-muted); max-width: 42ch; }
+    .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-top: var(--space-4); }
+    .meta-box { background: var(--color-surface-2); border-radius: var(--radius-lg); padding: var(--space-3); border: 1px solid color-mix(in oklab, var(--color-text) 8%, transparent); }
+    .meta-box strong { display: block; font-size: var(--text-lg); }
+    .meta-box span { color: var(--color-text-muted); font-size: var(--text-xs); }
+    .controls { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-5); }
+    .btn {
+      min-height: 46px; padding: .85rem 1.1rem; border-radius: 999px; border: none; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem; transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .btn:active { transform: translateY(1px) scale(.99); }
+    .btn-primary { background: var(--color-primary); color: var(--color-text-inverse); box-shadow: var(--shadow-sm); }
+    .btn-secondary { background: var(--color-surface-offset); color: var(--color-text); border: 1px solid color-mix(in oklab, var(--color-text) 10%, transparent); }
+    .progress-wrap { margin: var(--space-4) 0 var(--space-5); }
+    .progress-top { display: flex; justify-content: space-between; align-items: center; font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-2); }
+    .progress-bar { height: 12px; background: var(--color-surface-offset); border-radius: 999px; overflow: hidden; }
+    .progress-bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--color-primary), var(--color-blue)); border-radius: inherit; transition: width .35s ease; }
+    .layout { display: grid; gap: var(--space-4); }
+    .card { padding: var(--space-5); }
+    .case-tag { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .75rem; border-radius: 999px; background: color-mix(in oklab, var(--color-primary) 10%, var(--color-surface)); color: var(--color-primary); font-size: var(--text-xs); font-weight: 700; }
+    .question-title { margin: var(--space-3) 0 var(--space-2); font-size: var(--text-xl); font-family: var(--font-display); line-height: 1.05; }
+    .question-text { color: var(--color-text-muted); margin-bottom: var(--space-4); }
+    .clinical-box {
+      background: var(--color-surface-2); border: 1px solid color-mix(in oklab, var(--color-text) 8%, transparent); border-radius: var(--radius-lg); padding: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .options { display: grid; gap: var(--space-3); }
+    .option {
+      width: 100%; text-align: left; padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid color-mix(in oklab, var(--color-text) 10%, transparent);
+      background: var(--color-surface); color: var(--color-text); min-height: 56px;
+    }
+    .option strong { display: block; margin-bottom: .25rem; }
+    .option small { color: var(--color-text-muted); }
+    .option:hover { background: var(--color-surface-2); }
+    .feedback {
+      margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid transparent; display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct { background: color-mix(in oklab, var(--color-success) 12%, var(--color-surface)); border-color: color-mix(in oklab, var(--color-success) 22%, transparent); }
+    .feedback.partial { background: color-mix(in oklab, var(--color-warning) 14%, var(--color-surface)); border-color: color-mix(in oklab, var(--color-warning) 24%, transparent); }
+    .feedback.wrong { background: color-mix(in oklab, var(--color-error) 12%, var(--color-surface)); border-color: color-mix(in oklab, var(--color-error) 22%, transparent); }
+    .feedback h3 { margin: 0 0 var(--space-2); font-size: var(--text-lg); }
+    .feedback p { margin: 0 0 var(--space-3); }
+    .badge-row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: var(--space-3); }
+    .badge { padding: .35rem .65rem; border-radius: 999px; font-size: var(--text-xs); font-weight: 700; background: var(--color-surface-offset); }
+    .footer-note { color: var(--color-text-faint); font-size: var(--text-xs); margin: var(--space-5) 0 var(--space-8); }
+    .summary-list { display: grid; gap: var(--space-3); }
+    .summary-item { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface-2); border: 1px solid color-mix(in oklab, var(--color-text) 8%, transparent); }
+    .hidden { display: none !important; }
+    .score-pill { padding: .5rem .85rem; border-radius: 999px; background: var(--color-surface-offset); font-size: var(--text-xs); font-weight: 700; }
+    .actions-bottom { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
+    .disclaimer { margin-top: var(--space-3); color: var(--color-text-faint); font-size: var(--text-xs); }
+    @media (max-width: 640px) {
+      .app { padding: var(--space-3); }
+      .hero, .card { border-radius: 1.1rem; }
+      .meta-grid { grid-template-columns: 1fr; }
+      .brand h1 { font-size: var(--text-lg); }
+      .hero h2 { font-size: clamp(2rem, 1.3rem + 4vw, 2.8rem); }
+    }
+  </style>
+</head>
+<body>
+  <a class="sr-only" href="#main">Saltar al contenido</a>
+  <main id="main" class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-label="Bronquiolitis App">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 12c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+            <path d="M7.5 15.5c1.3-1.6 2.8-2.4 4.5-2.4s3.2.8 4.5 2.4"/>
+            <path d="M10 18h4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Bronquiolitis</h1>
+          <p>Mini app docente para QR y discusión clínica</p>
+        </div>
+      </div>
+      <button class="theme-toggle" data-theme-toggle aria-label="Cambiar tema">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+
+    <section class="hero" id="introScreen">
+      <div class="eyebrow">Caso interactivo</div>
+      <h2>Flujo de atención en bronquiolitis para resolver desde el celular</h2>
+      <p>Elige decisiones clínicas y recibe retroalimentación inmediata. La dinámica está centrada en diagnóstico clínico, manejo ambulatorio, signos de gravedad y derivación oportuna.</p>
+      <div class="meta-grid">
+        <div class="meta-box"><strong>3 casos</strong><span>De leve a progresión clínica</span></div>
+        <div class="meta-box"><strong>8 decisiones</strong><span>APS, alta, seguimiento y derivación</span></div>
+        <div class="meta-box"><strong>Retroalimentación</strong><span>Basada en la guía adjunta</span></div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-primary" id="startBtn">Iniciar caso</button>
+        <button class="btn btn-secondary" id="howBtn">Cómo usarlo</button>
+      </div>
+      <p class="disclaimer">Diseñado para discusión académica, no reemplaza juicio clínico ni protocolos locales.</p>
+    </section>
+
+    <section class="card hidden" id="gameScreen" aria-live="polite">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span id="stepLabel">Paso 1</span>
+          <span class="score-pill" id="scoreLabel">Puntaje: 0</span>
+        </div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </div>
+
+      <div class="layout">
+        <div>
+          <span class="case-tag" id="caseTag">Caso 1</span>
+          <h2 class="question-title" id="questionTitle"></h2>
+          <p class="question-text" id="questionText"></p>
+          <div class="clinical-box" id="stemBox"></div>
+          <div class="options" id="optionsBox"></div>
+          <div class="feedback" id="feedbackBox"></div>
+          <div class="actions-bottom">
+            <button class="btn btn-secondary hidden" id="nextBtn">Siguiente</button>
+            <button class="btn btn-secondary hidden" id="restartBtnInline">Reiniciar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="summaryScreen">
+      <div class="eyebrow">Resultado</div>
+      <h2 class="question-title">Cierre del caso interactivo</h2>
+      <p class="question-text" id="finalMessage"></p>
+      <div class="summary-list" id="summaryList"></div>
+      <div class="actions-bottom">
+        <button class="btn btn-primary" id="restartBtn">Jugar de nuevo</button>
+        <button class="btn btn-secondary" id="showGuideBtn">Ver perlas de manejo</button>
+      </div>
+      <div class="clinical-box hidden" id="pearlsBox">
+        <strong>Perlas rápidas</strong>
+        <ul>
+          <li>El diagnóstico de bronquiolitis es clínico.</li>
+          <li>En cuadros leves el manejo ambulatorio se basa en soporte: alimentación a tolerancia, aseo nasal y antipiréticos si corresponde.</li>
+          <li>No usar de rutina salbutamol, corticoides, antibióticos, mucolíticos ni solución hipertónica en bronquiolitis leve.</li>
+          <li>Todo alta debe incluir control en 24–48 horas y signos de alarma claros para la familia.</li>
+          <li>Si hay gravedad, se inicia soporte y oxigenoterapia y se deriva oportunamente.</li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="footer-note">Fuente docente: adaptación del flujo y manejo ambulatorio de la guía ministerial de bronquiolitis 2024.</p>
+  </main>
+
+  <script>
+    const scenarios = [
+      {
+        case: 'Caso 1 · bronquiolitis leve',
+        title: '¿Cuál es tu enfoque inicial?',
+        text: 'Lactante de 4 meses, 2 días de rinorrea y tos. Está reactivo, afebril en este momento, alimentándose más lento pero acepta tomas, sin cianosis, sin apneas, con leve aumento del trabajo respiratorio.',
+        stem: '<strong>Datos clave:</strong> SatO2 95%, tiraje leve, sin rechazo alimentario total, diuresis conservada.',
+        options: [
+          { label: 'Diagnóstico clínico y evaluación de gravedad', detail: 'Definir si es leve y decidir manejo ambulatorio.', status: 'correct', points: 2, feedback: 'Correcto. En bronquiolitis el diagnóstico es clínico y la primera decisión es definir gravedad para orientar manejo ambulatorio o derivación.' },
+          { label: 'Pedir radiografía y hemograma de rutina', detail: 'Para confirmar bronquiolitis antes de decidir.', status: 'wrong', points: 0, feedback: 'No es la mejor conducta. La guía señala que el diagnóstico es clínico y que no se requieren exámenes radiográficos ni de laboratorio de rutina.' },
+          { label: 'Indicar salbutamol inhalatorio de prueba y reevaluar', detail: 'Como manejo inicial del cuadro.', status: 'wrong', points: 0, feedback: 'No. En bronquiolitis leve no se recomienda broncodilatador de rutina como parte del manejo ambulatorio inicial.' }
+        ]
+      },
+      {
+        case: 'Caso 1 · manejo ambulatorio',
+        title: 'El paciente queda como leve. ¿Qué indicas al alta?',
+        text: 'Ya decidiste que no presenta signos de gravedad y puede continuar manejo ambulatorio en APS.',
+        stem: '<strong>Piensa en soporte y educación:</strong> qué sí indicar y qué no olvidar explicar a la familia.',
+        options: [
+          { label: 'Alimentación a tolerancia, aseo nasal, antipirético si precisa y control 24–48 h', detail: 'Más signos de alarma claros para consulta precoz.', status: 'correct', points: 2, feedback: 'Muy bien. Ese es el núcleo del manejo ambulatorio: soporte, educación y seguimiento cercano.' },
+          { label: 'Alta sin control, porque la mayoría mejora sola', detail: 'Sólo volver si persiste tos.', status: 'wrong', points: 0, feedback: 'No. Un cuadro inicialmente leve puede progresar, por lo que el control en 24–48 horas y los signos de alarma son fundamentales.' },
+          { label: 'Amoxicilina y nebulizaciones hipertónicas', detail: 'Para evitar complicaciones.', status: 'wrong', points: 0, feedback: 'Incorrecto. No se recomiendan antibióticos ni solución hipertónica de rutina en bronquiolitis leve.' }
+        ]
+      },
+      {
+        case: 'Caso 2 · signos de gravedad',
+        title: '¿Cuál dato te obliga a cambiar la conducta?',
+        text: 'Lactante de 2 meses con tos, rechazo alimentario parcial, taquipnea y mayor trabajo respiratorio. La madre refiere que moja menos pañales.',
+        stem: '<strong>Datos clave:</strong> SatO2 91%, aleteo nasal y tiraje, se ve más fatigado.',
+        options: [
+          { label: 'Iniciar medidas generales, oxigenoterapia y derivar rápido a urgencia', detail: 'No esperar en domicilio ni retrasar el traslado.', status: 'correct', points: 2, feedback: 'Correcto. Con signos de gravedad o bronquiolitis moderada/severa se indican medidas de soporte, oxígeno y derivación oportuna.' },
+          { label: 'Manejo domiciliario con lavados nasales y observación', detail: 'Porque todavía toma algo de leche.', status: 'wrong', points: 0, feedback: 'No. La dificultad respiratoria, la desaturación y la menor ingesta obligan a escalar la atención.' },
+          { label: 'Solicitar exámenes primero y decidir luego del resultado', detail: 'Antes de iniciar soporte.', status: 'wrong', points: 0, feedback: 'Tampoco. Frente a gravedad no se debe retrasar el soporte ni la derivación esperando exámenes.' }
+        ]
+      },
+      {
+        case: 'Caso 2 · educación a cuidadores',
+        title: '¿Qué signo de alarma debes enfatizar al egreso de un caso leve?',
+        text: 'Estás reforzando educación para una familia antes del alta desde APS.',
+        stem: '<strong>Recuerda:</strong> la seguridad del manejo ambulatorio depende de que la familia reconozca deterioro clínico.',
+        options: [
+          { label: 'Dificultad respiratoria, cianosis/apneas, rechazo alimentario o baja diuresis', detail: 'Y consultar de inmediato en urgencia.', status: 'correct', points: 2, feedback: 'Exacto. Esos signos deben motivar consulta inmediata y forman parte del alta segura.' },
+          { label: 'Sólo fiebre mayor a 38,5 °C', detail: 'Es el principal criterio de reconsulta.', status: 'partial', points: 1, feedback: 'La fiebre puede importar, pero queda incompleto. La guía enfatiza especialmente signos de dificultad respiratoria, apneas, cianosis, mala ingesta y baja diuresis.' },
+          { label: 'Persistencia de tos por más de 7 días', detail: 'Sin otros síntomas.', status: 'wrong', points: 0, feedback: 'No es el foco principal. La reconsulta urgente se centra en signos de gravedad, no sólo en la duración de la tos.' }
+        ]
+      },
+      {
+        case: 'Caso 3 · trampas terapéuticas',
+        title: '¿Qué intervención NO deberías indicar de rutina en bronquiolitis leve?',
+        text: 'Un interno propone agregar medidas “para ayudar a abrir bronquios y sacar secreciones”.',
+        stem: '<strong>Selecciona la opción que representa una conducta no recomendada de rutina.</strong>',
+        options: [
+          { label: 'Salbutamol, corticoides y mucolíticos', detail: 'Como paquete terapéutico habitual.', status: 'correct', points: 2, feedback: 'Bien detectado. La guía no recomienda de rutina salbutamol, corticoides, mucolíticos ni otros fármacos sintomáticos en bronquiolitis leve.' },
+          { label: 'Aseo nasal antes de dormir y antes de alimentarse', detail: 'Con aspiración suave según necesidad.', status: 'wrong', points: 0, feedback: 'Eso sí forma parte del manejo de soporte recomendado, sobre todo en lactantes pequeños.' },
+          { label: 'Fraccionar alimentación si se fatiga al comer', detail: 'Manteniendo alimentación a tolerancia.', status: 'wrong', points: 0, feedback: 'Eso también está alineado con el manejo ambulatorio de soporte.' }
+        ]
+      },
+      {
+        case: 'Caso 3 · seguimiento',
+        title: 'Caso leve evaluado hoy. ¿Cuándo controlas?',
+        text: 'Lactante con bronquiolitis leve, familia confiable y educación entregada.',
+        stem: '<strong>El cuadro lleva 2 días de evolución.</strong> Debes planear seguimiento considerando historia natural y riesgo de progresión.',
+        options: [
+          { label: 'Control clínico en 24–48 horas', detail: 'Más vigilancia de signos de alarma en casa.', status: 'correct', points: 2, feedback: 'Correcto. La guía sugiere seguimiento en 24–48 horas, ajustado al caso, por la posibilidad de empeoramiento.' },
+          { label: 'Control en una semana si no mejora', detail: 'Sin reevaluación precoz.', status: 'wrong', points: 0, feedback: 'Muy tardío. La reevaluación temprana es una medida de seguridad del manejo ambulatorio.' },
+          { label: 'Sin control, sólo consejo telefónico informal', detail: 'Porque la saturación fue normal.', status: 'wrong', points: 0, feedback: 'No. Una saturación aceptable inicial no elimina el riesgo de progresión clínica.' }
+        ]
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    let answers = [];
+
+    const introScreen = document.getElementById('introScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const summaryScreen = document.getElementById('summaryScreen');
+    const stepLabel = document.getElementById('stepLabel');
+    const scoreLabel = document.getElementById('scoreLabel');
+    const progressFill = document.getElementById('progressFill');
+    const caseTag = document.getElementById('caseTag');
+    const questionTitle = document.getElementById('questionTitle');
+    const questionText = document.getElementById('questionText');
+    const stemBox = document.getElementById('stemBox');
+    const optionsBox = document.getElementById('optionsBox');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const restartBtnInline = document.getElementById('restartBtnInline');
+    const finalMessage = document.getElementById('finalMessage');
+    const summaryList = document.getElementById('summaryList');
+    const pearlsBox = document.getElementById('pearlsBox');
+    const showGuideBtn = document.getElementById('showGuideBtn');
+
+    function renderScenario() {
+      const item = scenarios[current];
+      answered = false;
+      stepLabel.textContent = `Paso ${current + 1} de ${scenarios.length}`;
+      scoreLabel.textContent = `Puntaje: ${score}`;
+      progressFill.style.width = `${((current) / scenarios.length) * 100}%`;
+      caseTag.textContent = item.case;
+      questionTitle.textContent = item.title;
+      questionText.textContent = item.text;
+      stemBox.innerHTML = item.stem;
+      optionsBox.innerHTML = '';
+      feedbackBox.className = 'feedback';
+      feedbackBox.innerHTML = '';
+      nextBtn.classList.add('hidden');
+      restartBtnInline.classList.add('hidden');
+
+      item.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.innerHTML = `<strong>${option.label}</strong><small>${option.detail}</small>`;
+        btn.addEventListener('click', () => chooseOption(index));
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function chooseOption(index) {
+      if (answered) return;
+      answered = true;
+      const scenario = scenarios[current];
+      const option = scenario.options[index];
+      score += option.points;
+      scoreLabel.textContent = `Puntaje: ${score}`;
+      progressFill.style.width = `${((current + 1) / scenarios.length) * 100}%`;
+
+      const titleMap = {
+        correct: 'Conducta adecuada',
+        partial: 'Parcialmente adecuada',
+        wrong: 'Conducta a corregir'
+      };
+
+      feedbackBox.className = `feedback show ${option.status}`;
+      feedbackBox.innerHTML = `
+        <h3>${titleMap[option.status]}</h3>
+        <p>${option.feedback}</p>
+        <div class="badge-row">
+          <span class="badge">${option.points} punto${option.points === 1 ? '' : 's'}</span>
+          <span class="badge">${scenario.case}</span>
+        </div>
+      `;
+
+      answers.push({
+        case: scenario.case,
+        title: scenario.title,
+        choice: option.label,
+        status: option.status,
+        feedback: option.feedback
+      });
+
+      if (current < scenarios.length - 1) {
+        nextBtn.classList.remove('hidden');
+      } else {
+        nextBtn.textContent = 'Ver resultado';
+        nextBtn.classList.remove('hidden');
+      }
+      restartBtnInline.classList.remove('hidden');
+      Array.from(optionsBox.children).forEach((el, idx) => {
+        el.disabled = true;
+        if (idx === index) {
+          el.style.borderColor = option.status === 'correct' ? 'var(--color-success)' : option.status === 'partial' ? 'var(--color-warning)' : 'var(--color-error)';
+        }
+      });
+    }
+
+    function nextStep() {
+      if (current < scenarios.length - 1) {
+        current += 1;
+        if (current === scenarios.length - 1) nextBtn.textContent = 'Ver resultado';
+        renderScenario();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      gameScreen.classList.add('hidden');
+      summaryScreen.classList.remove('hidden');
+      const maxScore = scenarios.reduce((acc, s) => acc + Math.max(...s.options.map(o => o.points)), 0);
+      let message = `Obtuviste ${score} de ${maxScore} puntos. `;
+      if (score >= maxScore - 1) message += 'Muy buen dominio del flujo ambulatorio y de las decisiones clave.';
+      else if (score >= Math.ceil(maxScore * 0.65)) message += 'Buen desempeño; conviene reforzar signos de gravedad y qué medidas no se recomiendan.';
+      else message += 'Vale la pena repasar soporte ambulatorio, educación al cuidador y criterios de derivación.';
+      finalMessage.textContent = message;
+      summaryList.innerHTML = answers.map(item => `
+        <article class="summary-item">
+          <strong>${item.case}</strong>
+          <p><strong>Decisión:</strong> ${item.choice}</p>
+          <p><strong>Comentario:</strong> ${item.feedback}</p>
+        </article>
+      `).join('');
+    }
+
+    function startGame() {
+      introScreen.classList.add('hidden');
+      summaryScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      nextBtn.textContent = 'Siguiente';
+      current = 0;
+      score = 0;
+      answers = [];
+      pearlsBox.classList.add('hidden');
+      renderScenario();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('howBtn').addEventListener('click', () => {
+      alert('Úsalo así: 1) abre el QR, 2) lee el caso, 3) elige una conducta, 4) revisa la retroalimentación, 5) avanza al siguiente paso. Ideal para discusión en voz alta antes de tocar una opción.');
+    });
+    nextBtn.addEventListener('click', nextStep);
+    restartBtn.addEventListener('click', startGame);
+    restartBtnInline.addEventListener('click', startGame);
+    showGuideBtn.addEventListener('click', () => pearlsBox.classList.toggle('hidden'));
+
+    (function(){
+      const t = document.querySelector('[data-theme-toggle]');
+      const r = document.documentElement;
+      let d = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      r.setAttribute('data-theme', d);
+      const setIcon = () => {
+        t.innerHTML = d === 'dark'
+          ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+          : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      };
+      setIcon();
+      t.addEventListener('click', () => { d = d === 'dark' ? 'light' : 'dark'; r.setAttribute('data-theme', d); setIcon(); });
+    })();
+  </script>
+</body>
+</html>
